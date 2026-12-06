@@ -1,0 +1,38 @@
+digraph Algorithm {
+  graph [rankdir=TB, bgcolor="white", pad="0.22", nodesep="0.25", ranksep="0.38", fontname="Tinos", label="Блок-схема алгоритма поиска экстремальных значений", labelloc=t, fontsize=18, splines=ortho];
+  node [fontname="Tinos", fontsize=11, color="#243b53", penwidth=1.25, style="filled", fillcolor="#f4f7fb", margin="0.14,0.09"];
+  edge [fontname="Tinos", fontsize=9, color="#52606d", penwidth=1.1, arrowsize=0.75];
+  start [shape=ellipse, fillcolor="#eaf4ef", label="Начало"];
+  input [shape=parallelogram, fillcolor="#e8f1fb", label="Получить Input\n(массив, режим)"];
+  init [shape=box, label="calculate():\nmin = max = a[0];\nminIndex = maxIndex = 0; i = 1"];
+  loop [shape=diamond, fillcolor="#fff7e6", label="i < n ?"];
+  checkMinMode [shape=diamond, fillcolor="#fff7e6", label="Режим ≠\nтолько максимум?"];
+  cmpMin [shape=diamond, fillcolor="#fff7e6", label="a[i] < min ?"];
+  updMin [shape=box, label="min = a[i]\nminIndex = i"];
+  checkMaxMode [shape=diamond, fillcolor="#fff7e6", label="Режим ≠\nтолько минимум?"];
+  cmpMax [shape=diamond, fillcolor="#fff7e6", label="a[i] > max ?"];
+  updMax [shape=box, label="max = a[i]\nmaxIndex = i"];
+  inc [shape=box, label="i = i + 1"];
+  both [shape=diamond, fillcolor="#fff7e6", label="Режим = «оба» ?"];
+  range [shape=box, label="range = max - min"];
+  format [shape=box, fillcolor="#eaf4ef", label="Сформировать только\nзапрошенные поля Output"];
+  output [shape=parallelogram, fillcolor="#e8f1fb", label="to_json(Output)\nи вывод результата"];
+  end [shape=ellipse, fillcolor="#eaf4ef", label="Конец"];
+  start -> input -> init -> loop;
+  loop -> checkMinMode [label="да"];
+  loop -> both [label="нет"];
+  checkMinMode -> cmpMin [label="да"];
+  checkMinMode -> checkMaxMode [label="нет"];
+  cmpMin -> updMin [label="да"];
+  cmpMin -> checkMaxMode [label="нет"];
+  updMin -> checkMaxMode;
+  checkMaxMode -> cmpMax [label="да"];
+  checkMaxMode -> inc [label="нет"];
+  cmpMax -> updMax [label="да"];
+  cmpMax -> inc [label="нет"];
+  updMax -> inc;
+  inc -> loop;
+  both -> range [label="да"];
+  both -> format [label="нет"];
+  range -> format -> output -> end;
+}

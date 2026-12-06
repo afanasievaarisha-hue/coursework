@@ -1,0 +1,18 @@
+digraph DataFlow {
+  graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.55", fontname="Tinos", label="Структура программы и потоки данных", labelloc=t, fontsize=18, splines=polyline];
+  node [fontname="Tinos", fontsize=12, color="#243b53", penwidth=1.3, style="rounded,filled", fillcolor="#f4f7fb", margin="0.18,0.12"];
+  edge [fontname="Tinos", fontsize=10, color="#52606d", penwidth=1.2, arrowsize=0.8];
+  req [shape=parallelogram, fillcolor="#e8f1fb", label="Входной JSON\nмассив_чисел, тип_поиска"];
+  main [shape=box, fillcolor="#eaf4ef", label="main()\nчтение body"];
+  parse [shape=box, label="parse(body)\nJSON → Input"];
+  validate [shape=diamond, fillcolor="#fff7e6", label="validate(input)\nошибка?"];
+  calc [shape=box, fillcolor="#eaf4ef", label="calculate(input)\nпоиск экстремумов"];
+  format [shape=box, label="to_json(output)\nформатирование"];
+  err [shape=box, fillcolor="#fff1f0", label="JSON ошибки"];
+  response [shape=parallelogram, fillcolor="#e8f1fb", label="Выходной JSON\nрезультат или ошибка"];
+  req -> main -> parse -> validate;
+  validate -> calc [label="нет"];
+  validate -> err [label="да"];
+  calc -> format -> response;
+  err -> response;
+}
