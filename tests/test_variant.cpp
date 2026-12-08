@@ -21,7 +21,7 @@ static bool check_mode(const std::string& json, TaskVariant::SearchMode expected
     auto in = TaskVariant::parse(json);
     const auto error = TaskVariant::validate(in);
     if (!error.empty()) {
-        std::cerr << "Mode test validation error: " << error << '\\n';
+        std::cerr << "Mode test validation error: " << error << '\n';
         return false;
     }
     const auto out = TaskVariant::calculate(in);
@@ -36,7 +36,15 @@ static bool check_mode(const std::string& json, TaskVariant::SearchMode expected
         actual_json != expected_json) {
         std::cerr << "Mode test diagnostic: actual_mode=" << static_cast<int>(in.mode)
                   << ", expected_mode=" << static_cast<int>(expected)
-                  << ", actual_json=" << actual_json << '\\n';
+                  << ", actual_len=" << actual_json.size()
+                  << ", expected_len=" << expected_json.size()
+                  << ", actual_json=" << actual_json
+                  << ", expected_json=" << expected_json << '\n';
+        for (std::size_t i = 0; i < actual_json.size() || i < expected_json.size(); ++i) {
+            const int a = i < actual_json.size() ? static_cast<unsigned char>(actual_json[i]) : -1;
+            const int e = i < expected_json.size() ? static_cast<unsigned char>(expected_json[i]) : -1;
+            if (a != e) { std::cerr << "first_difference_at=" << i << " actual_byte=" << a << " expected_byte=" << e << '\n'; break; }
+        }
         return false;
     }
     return true;
