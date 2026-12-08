@@ -32,15 +32,19 @@ jobs:
           grep -q '"status":"ok"' /tmp/health.json
           USER_TOKEN=$(curl -fsS -X POST http://127.0.0.1:8080/api/v1.1/auth/login -H 'Content-Type: application/json' -d '{"username":"user1","password":"user1"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
           ADMIN_TOKEN=$(curl -fsS -X POST http://127.0.0.1:8080/api/v1.1/auth/login -H 'Content-Type: application/json' -d '{"username":"admin1","password":"admin1"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
+          NO_TOKEN_STATUS=$(curl -s -o /tmp/no_token.json -w '%{http_code}' http://127.0.0.1:8080/api/v1.1/works/history-individual)
+          test "$NO_TOKEN_STATUS" = "401"
+          USER_TEST_STATUS=$(curl -s -o /tmp/user_tests.json -w '%{http_code}' http://127.0.0.1:8080/api/v1.1/admin/run-tests-individual -H "Authorization: Bearer $USER_TOKEN")
+          test "$USER_TEST_STATUS" = "403"
           CALC=$(curl -fsS -X POST http://127.0.0.1:8080/api/v1.1/works/calc-individual -H "Authorization: Bearer $USER_TOKEN" -H 'Content-Type: application/json' -d '{"массив_чисел":[5,2,8,1,9],"тип_поиска":"оба"}')
           echo "$CALC" | grep -q 'Минимум: 1 (индекс 3)'
           echo "$CALC" | grep -q 'Максимум: 9 (индекс 4)'
-          echo "$CALC" | grep -q 'Размах: 8'
+          echo "$CALC" | python3 -c 'import json,sys; assert json.load(sys.stdin)==["Минимум: 1 (индекс 3)","Максимум: 9 (индекс 4)","Размах: 8"]'
 
           MIN_ONLY=$(curl -fsS -X POST http://127.0.0.1:8080/api/v1.1/works/calc-individual -H "Authorization: Bearer $USER_TOKEN" -H 'Content-Type: application/json' -d '{"массив_чисел":[5,2,8,1,9],"тип_поиска":"только_минимум"}')
-          echo "$MIN_ONLY" | grep -q 'Минимум: 1 (индекс 3)'
+          echo "$MIN_ONLY" | python3 -c 'import json,sys; assert json.load(sys.stdin)==["Минимум: 1 (индекс 3)"]'
           MAX_ONLY=$(curl -fsS -X POST http://127.0.0.1:8080/api/v1.1/works/calc-individual -H "Authorization: Bearer $USER_TOKEN" -H 'Content-Type: application/json' -d '{"массив_чисел":[5,2,8,1,9],"тип_поиска":"только_максимум"}')
-          echo "$MAX_ONLY" | grep -q 'Максимум: 9 (индекс 4)'
+          echo "$MAX_ONLY" | python3 -c 'import json,sys; assert json.load(sys.stdin)==["Максимум: 9 (индекс 4)"]'
           HISTORY=$(curl -fsS "http://127.0.0.1:8080/api/v1.1/works/history-individual?limit=10" -H "Authorization: Bearer $USER_TOKEN")
           echo "$HISTORY" | grep -q 'массив_чисел'
           TESTS=$(curl -fsS http://127.0.0.1:8080/api/v1.1/admin/run-tests-individual -H "Authorization: Bearer $ADMIN_TOKEN")
@@ -49,4 +53,4 @@ jobs:
           BAD_STATUS=$(curl -s -o /tmp/bad.json -w '%{http_code}' -X POST http://127.0.0.1:8080/api/v1.1/works/calc-individual -H "Authorization: Bearer $USER_TOKEN" -H 'Content-Type: application/json' -d '{"массив_чисел":[]}')
           test "$BAD_STATUS" = "400"
           grep -q '"error"' /tmp/bad.json
-          echo "REST smoke tests passed: login, calculate, history, tests, validation error"
+          echo "REST smoke tests passed: login, roles 401/403, all three search modes, history, 23 tests, validation HTTP 400"
