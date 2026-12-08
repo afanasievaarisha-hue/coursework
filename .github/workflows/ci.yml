@@ -1,0 +1,46 @@
+name: Build and test coursework
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential cmake libsqlite3-dev curl
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build server and tests
+        run: cmake --build build --parallel 2
+      - name: Run unit tests
+        run: ctest --test-dir build --output-on-failure
+      - name: REST smoke tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./build/rest_server > /tmp/rest_server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8080/health >/tmp/health.json; then break; fi
+            sleep 1
+          done
+          grep -q '"status":"ok"' /tmp/health.json
+          USER_TOKEN=$(curl -fsS -X POST http://127.0.0.1:8080/api/v1.1/auth/login -H 'Content-Type: application/json' -d '{"username":"user1","password":"user1"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
+          ADMIN_TOKEN=$(curl -fsS -X POST http://127.0.0.1:8080/api/v1.1/auth/login -H 'Content-Type: application/json' -d '{"username":"admin1","password":"admin1"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
+          CALC=$(curl -fsS -X POST http://127.0.0.1:8080/api/v1.1/works/calc-individual -H "Authorization: Bearer $USER_TOKEN" -H 'Content-Type: application/json' -d '{"массив_чисел":[5,2,8,1,9],"тип_поиска":"оба"}')
+          echo "$CALC" | grep -q 'Минимум: 1 (индекс 3)'
+          echo "$CALC" | grep -q 'Максимум: 9 (индекс 4)'
+          echo "$CALC" | grep -q 'Размах: 8'
+          HISTORY=$(curl -fsS "http://127.0.0.1:8080/api/v1.1/works/history-individual?limit=10" -H "Authorization: Bearer $USER_TOKEN")
+          echo "$HISTORY" | grep -q 'массив_чисел'
+          TESTS=$(curl -fsS http://127.0.0.1:8080/api/v1.1/admin/run-tests-individual -H "Authorization: Bearer $ADMIN_TOKEN")
+          echo "$TESTS" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["total_tests"]==22 and d["passed"]==22 and d["failed"]==0'
+          BAD_STATUS=$(curl -s -o /tmp/bad.json -w '%{http_code}' -X POST http://127.0.0.1:8080/api/v1.1/works/calc-individual -H "Authorization: Bearer $USER_TOKEN" -H 'Content-Type: application/json' -d '{"массив_чисел":[]}')
+          test "$BAD_STATUS" = "400"
+          grep -q '"error"' /tmp/bad.json
+          echo "REST smoke tests passed: login, calculate, history, tests, validation error"

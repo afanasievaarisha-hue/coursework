@@ -1,24 +1,24 @@
-[PASS] 1. Пример 1: минимум, максимум и размах
-[PASS] 2. Пример 2: отрицательные значения
-[PASS] 3. Один элемент
-[PASS] 4. Все элементы равны
-[PASS] 5. Массив по возрастанию
-[PASS] 6. Массив по убыванию
-[PASS] 7. Повтор минимума: первый индекс
-[PASS] 8. Повтор максимума: первый индекс
-[PASS] 9. Режим только минимум
-[PASS] 10. Режим только максимум
-[PASS] 11. Режим оба явно задан
-[PASS] 12. Границы значений и максимальный размах
-[PASS] 13. Максимальный размер массива 10000
-[PASS] 14. Пустой массив отклоняется
-[PASS] 15. Размер 10001 отклоняется
-[PASS] 16. Значение ниже -10^9 отклоняется
-[PASS] 17. Значение выше 10^9 отклоняется
-[PASS] 18. Недопустимый режим поиска отклоняется
-[PASS] 19. Вещественные значения отклоняются
-[PASS] 20. Отсутствующее поле массива отклоняется
-[PASS] 21. Некорректный JSON отклоняется
-[PASS] 22. Строка вместо массива отклоняется
+[PASS] 1. Example 1
+[PASS] 2. Example 2
+[PASS] 3. Single element
+[PASS] 4. Ascending array
+[PASS] 5. Descending array
+[PASS] 6. All equal
+[PASS] 7. Repeated minimum
+[PASS] 8. Repeated maximum
+[PASS] 9. Minimum-only
+[PASS] 10. Maximum-only
+[PASS] 11. Both mode
+[PASS] 12. Full range
+[PASS] 13. Array size 10000
+[PASS] 14. Minimum boundary
+[PASS] 15. Maximum boundary
+[PASS] 16. Empty array
+[PASS] 17. Array size 10001
+[PASS] 18. Below minimum
+[PASS] 19. Above maximum
+[PASS] 20. Unknown mode
+[PASS] 21. Floating-point element
+[PASS] 22. Missing array
 
 ИТОГ: 22/22 тестов пройдено
