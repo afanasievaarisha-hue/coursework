@@ -1,24 +1,29 @@
-[PASS] 1. Example 1
-[PASS] 2. Example 2
+[PASS] 1. Example 1: [5,2,8,1,9]
+[PASS] 2. Example 2: negative values
 [PASS] 3. Single element
 [PASS] 4. Ascending array
 [PASS] 5. Descending array
-[PASS] 6. All equal
-[PASS] 7. Repeated minimum
-[PASS] 8. Repeated maximum
-[PASS] 9. Minimum-only
-[PASS] 10. Maximum-only
-[PASS] 11. Both mode
-[PASS] 12. Full range
-[PASS] 13. Array size 10000
-[PASS] 14. Minimum boundary
-[PASS] 15. Maximum boundary
-[PASS] 16. Empty array
-[PASS] 17. Array size 10001
-[PASS] 18. Below minimum
-[PASS] 19. Above maximum
-[PASS] 20. Unknown mode
-[PASS] 21. Floating-point element
-[PASS] 22. Missing array
+[PASS] 6. Equal values first indices
+[PASS] 7. Repeated minimum preserves first index
+[PASS] 8. Repeated maximum preserves first index
+[PASS] 9. Minimum-only mode
+[PASS] 10. Maximum-only mode
+[PASS] 11. Both mode explicitly
+[PASS] 12. Full numeric limits
+[PASS] 13. Maximum array size 10000
+[PASS] 14. Minimum value accepted
+[PASS] 15. Maximum value accepted
+[PASS] 16. Empty array rejected
+[PASS] 17. Array size 10001 rejected
+[PASS] 18. Value below -10^9 rejected
+[PASS] 19. Value above 10^9 rejected
+[PASS] 20. Unknown mode rejected
+[PASS] 21. Floating-point element rejected
+[PASS] 22. Missing array field rejected
+[PASS] 23. Malformed JSON rejected
 
-ИТОГ: 22/22 тестов пройдено
+ИТОГ: 23/23 тестов пройдено
+
+Последний успешный прогон GitHub Actions: 48124317663
+https://github.com/afanasievaarisha-hue/coursework/actions/runs/48124317663
+Проверены сборка REST-сервера, CTest, авторизация, режимы поиска, история, роли 401/403 и HTTP 400.
