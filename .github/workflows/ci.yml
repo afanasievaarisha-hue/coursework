@@ -39,7 +39,7 @@ jobs:
           HISTORY=$(curl -fsS "http://127.0.0.1:8080/api/v1.1/works/history-individual?limit=10" -H "Authorization: Bearer $USER_TOKEN")
           echo "$HISTORY" | grep -q 'массив_чисел'
           TESTS=$(curl -fsS http://127.0.0.1:8080/api/v1.1/admin/run-tests-individual -H "Authorization: Bearer $ADMIN_TOKEN")
-          echo "$TESTS" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["total_tests"]==22 and d["passed"]==22 and d["failed"]==0'
+          echo "$TESTS" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["total_tests"]==23 and d["passed"]==23 and d["failed"]==0'
           BAD_STATUS=$(curl -s -o /tmp/bad.json -w '%{http_code}' -X POST http://127.0.0.1:8080/api/v1.1/works/calc-individual -H "Authorization: Bearer $USER_TOKEN" -H 'Content-Type: application/json' -d '{"массив_чисел":[]}')
           test "$BAD_STATUS" = "400"
           grep -q '"error"' /tmp/bad.json

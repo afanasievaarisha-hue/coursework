@@ -17,7 +17,7 @@
 - src/modules/individual/variant_mine.hpp — Input/Output, parse, validate, calculate, to_json;
 - src/modules/individual/task.hpp — REST-маршруты расчёта, истории и автотестов;
 - frontend/index.html — браузерный клиент с fetch и Bearer-токеном;
-- tests/test_variant.cpp — 22 модульные проверки;
+- tests/test_variant.cpp — 23 модульные проверки;
 - CMakeLists.txt — сборка сервера и тестов;
 - docs/ — блок-схема и схема потоков данных.
 
@@ -38,7 +38,7 @@ Linux:
 ## HTTP-маршруты индивидуального варианта
 - POST /api/v1.1/works/calc-individual — расчёт, нужен Bearer-токен;
 - GET /api/v1.1/works/history-individual?limit=10 — личная история, нужен Bearer-токен;
-- GET /api/v1.1/admin/run-tests-individual — 22 автотеста, только admin или owner.
+- GET /api/v1.1/admin/run-tests-individual — 23 автотеста, только admin или owner.
 
 Пример запроса:
 
