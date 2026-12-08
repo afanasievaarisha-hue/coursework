@@ -16,26 +16,29 @@ static std::string output(const std::string& s) {
     return error.empty() ? TaskVariant::to_json(TaskVariant::calculate(in)) : "ERROR";
 }
 static bool check_mode(const std::string& json, TaskVariant::SearchMode expected,
-                       bool expect_min, bool expect_max, bool expect_range) {
+                       bool expect_min, bool expect_max, bool expect_range,
+                       const std::string& expected_json) {
     auto in = TaskVariant::parse(json);
     const auto error = TaskVariant::validate(in);
     if (!error.empty()) {
-        std::cerr << "Mode test validation error: " << error << '\n';
+        std::cerr << "Mode test validation error: " << error << '\\n';
         return false;
     }
     const auto out = TaskVariant::calculate(in);
+    const auto actual_json = TaskVariant::to_json(out);
     const bool fields =
         static_cast<bool>(out.minimum) == expect_min &&
         static_cast<bool>(out.maximum) == expect_max &&
         static_cast<bool>(out.range) == expect_range;
-    if (in.mode != expected || !fields) {
+    if (in.mode != expected || !fields ||
+        (expect_min && (*out.minimum != 1 || *out.minimum_index != 3)) ||
+        (expect_max && (*out.maximum != 9 || *out.maximum_index != 4)) ||
+        actual_json != expected_json) {
         std::cerr << "Mode test diagnostic: actual_mode=" << static_cast<int>(in.mode)
                   << ", expected_mode=" << static_cast<int>(expected)
-                  << ", actual_json=" << TaskVariant::to_json(out) << '\n';
+                  << ", actual_json=" << actual_json << '\\n';
         return false;
     }
-    if (expect_min && (*out.minimum != 1 || *out.minimum_index != 3)) return false;
-    if (expect_max && (*out.maximum != 9 || *out.maximum_index != 4)) return false;
     return true;
 }
 
@@ -50,9 +53,9 @@ int main() {
         {"All equal", [] { return output(R"({"массив_чисел":[6,6,6]})") == R"json(["Минимум: 6 (индекс 0)","Максимум: 6 (индекс 0)","Размах: 0"])json"; }},
         {"Repeated minimum preserves first index", [] { return output(R"({"массив_чисел":[1,4,1,8]})").find("Минимум: 1 (индекс 0)") != std::string::npos; }},
         {"Repeated maximum preserves first index", [] { return output(R"({"массив_чисел":[9,1,9,2]})").find("Максимум: 9 (индекс 0)") != std::string::npos; }},
-        {"Minimum-only mode", [] { return check_mode(R"({"массив_чисел":[5,2,8,1,9],"тип_поиска":"только_минимум"})", SearchMode::MinimumOnly, true, false, false); }},
-        {"Maximum-only mode", [] { return check_mode(R"({"массив_чисел":[5,2,8,1,9],"тип_поиска":"только_максимум"})", SearchMode::MaximumOnly, false, true, false); }},
-        {"Both mode explicitly", [] { return check_mode(R"({"массив_чисел":[5,2,8,1,9],"тип_поиска":"оба"})", SearchMode::Both, true, true, true); }},
+        {"Minimum-only mode", [] { return check_mode(R"({"массив_чисел":[5,2,8,1,9],"тип_поиска":"только_минимум"})", SearchMode::MinimumOnly, true, false, false, R"json(["Минимум: 1 (индекс 3)])json"); }},
+        {"Maximum-only mode", [] { return check_mode(R"({"массив_чисел":[5,2,8,1,9],"тип_поиска":"только_максимум"})", SearchMode::MaximumOnly, false, true, false, R"json(["Максимум: 9 (индекс 4)])json"); }},
+        {"Both mode explicitly", [] { return check_mode(R"({"массив_чисел":[5,2,8,1,9],"тип_поиска":"оба"})", SearchMode::Both, true, true, true, R"json(["Минимум: 1 (индекс 3)","Максимум: 9 (индекс 4)","Размах: 8])json"); }},
         {"Full range", [] { return output(R"({"массив_чисел":[-1000000000,1000000000]})").find("Размах: 2000000000") != std::string::npos; }},
         {"Array size 10000", [] { std::string j=R"({"массив_чисел":[)"; for(int i=0;i<10000;++i){if(i)j+=',';j+='1';} j+="]}"; return valid(j); }},
         {"Minimum boundary", [] { return valid(R"({"массив_чисел":[-1000000000]})"); }},
